@@ -23,6 +23,7 @@ public class Kernel
     private Usuario[] usuarios;
     private int cantidadUsuarios;
     private File archivoUsuarios;
+    private ControladorDisco disco;
 
     public Kernel(){
         sistema = new NomOS();
@@ -50,7 +51,8 @@ public class Kernel
         admin = new AdministradorDispositivos(10);
         admin.registrar("/dev/teclado", new ControladorTeclado());
         admin.registrar("/dev/pantalla", new ControladorPantalla());
-        admin.registrar("/dev/disco0", new ControladorDisco("disco0.txt"));
+        disco = new ControladorDisco("disco0.txt");
+        admin.registrar("/dev/disco0", disco);
     }
 
     public String getUsuario(){
@@ -113,10 +115,6 @@ public class Kernel
         );
     }
       
-    private String opcion(boolean sesion){
-        return "  (1) Iniciar sesión         ";
-    }
-
     public String pantallaUsuario(){
         return(
             "||=============================||\n"+
@@ -212,7 +210,6 @@ public class Kernel
         "||  Fabricante: NomOS Inc.     ||\n" +
         "||  Modelo: NomOS Virtual PC   ||\n" +
         "||  Version BIOS: 1.0.0        ||\n" +
-        "||  Fecha: 06/09/2026          ||\n" +
         "||                             ||\n" +
         "||  Boot: Habilitado           ||\n" + 
         "||  Estado: OK                 ||\n" +
@@ -241,6 +238,7 @@ public class Kernel
         "||=============================||\n" 
         );
     }
+    
     public String iniciado(){
         return(
         "||=============================||\n"+
@@ -248,9 +246,12 @@ public class Kernel
         "||                             ||\n" +
         "||  Inicio de sesion exitoso!  ||\n" +
         "||                             ||\n" +
-        "||  1) Generar procesos.       ||\n" +
-        "||  2) Dispositivos E/S        ||\n" +
-        "||  3) Sistema de archivos     ||\n" +
+        "||  1) Información del sistema ||\n" +
+        "||  2) Admon. de procesos      ||\n" +
+        "||  3) Admon. de memoria       ||\n" +
+        "||  4) Dispositivos E/S        ||\n" +
+        "||  5) Sistema de archivos     ||\n" +
+        "||  6) Protección y seguridad  ||\n" +
         "||                             ||\n" +
         "||  s) Salir                   ||\n" +
         "||                             ||\n" +
@@ -263,18 +264,16 @@ public class Kernel
         "||=============================||\n"+
         "|| " + sistema.getNombre() + "               v" + sistema.getVersion() + " ||\n"+
         "||                             ||\n" +
-        "||  Inicio de sesion exitoso!  ||\n" +
+        "||           -Procesos-        ||\n" +
         "||                             ||\n" +
         "||  1) Round Robin.            ||\n" +
         "||  2) Transición              ||\n" +
-        "||  3) Memoria                 ||\n" +
-        "||  4) Dispositivos E/S        ||\n" +
-        "||  s) Salir                   ||\n" +
+        "||  s) Regresar                ||\n" +
         "||                             ||\n" +
         "||=============================||\n"
         );
     }
-
+    
     public String menuTransicion(){
         return(
         "||=============================||\n"+
@@ -551,6 +550,11 @@ public class Kernel
     }
 
     //Dispositivos
+
+    public void setTamañoDisco(int tamaño){
+        disco.setTamaño(tamaño);
+    }
+
     public String menuDispositivos(){
         return(
         "||=============================||\n"+
@@ -640,6 +644,47 @@ public class Kernel
         return "Usuario " + nombre + " guardado.";
     }
 
+    public String menuSeguridad(){
+        return(
+        "||=============================||\n"+
+        "|| " + sistema.getNombre() + "               v" + sistema.getVersion() + " ||\n"+
+        "||                             ||\n" +
+        "||  -Protección y seguridad-   ||\n" +
+        "||                             ||\n" +
+        "||  1) Ver permisos            ||\n" +
+        "||  2) Comando (chmod)         ||\n" +
+        "||  s) Regresar                ||\n" +
+        "||                             ||\n" +
+        "||=============================||\n"
+        );
+    }
+
+    //rellena o recorta el texto a 29 caracteres para que el cuadro no se desalinee
+    private String linea(String texto){
+        if(texto.length() > 29) texto = texto.substring(0, 29);
+        while(texto.length() < 29) texto += " ";
+        return "||" + texto + "||\n";
+    }
+
+    public String informacionSistema(){
+        return(
+        "||=============================||\n"+
+        "|| " + sistema.getNombre() + "               v" + sistema.getVersion() + " ||\n"+
+        "||                             ||\n" +
+        "||  -Información del sistema-  ||\n" +
+        "||                             ||\n" +
+        linea("  Usuario: " + usuario) +
+        linea("  Version: " + sistema.getVersion()) +
+        linea("  Estado: OK") +
+        "||                             ||\n" +
+        "||                             ||\n" +
+        "||                             ||\n" +
+        "||                             ||\n" +
+        "||                             ||\n" +
+        "||=============================||\n"
+        );
+    }
+
     //Resto
 
     public String[] getLogo(){
@@ -688,7 +733,7 @@ public class Kernel
     }
     
     //sistema de archivos
-     public String menuArchivos(){
+    public String menuArchivos(){
         return(
         "||=============================||\n"+
         "|| " + sistema.getNombre() + "               v" + sistema.getVersion() + " ||\n"+
@@ -702,14 +747,12 @@ public class Kernel
         "||  5) Listar directorio       ||\n" +
         "||  6) Mapa del disco          ||\n" +
         "||  7) Ejecutar                ||\n" +
-        "||  8) Ver permisos            ||\n" +
-        "||  9) Comando (chmod)         ||\n" +
         "||  s) Regresar                ||\n" +
         "||                             ||\n" +
         "||=============================||\n"
         );
     }
-   
+
     public String crearArchivo(String nombre){
         String respuesta = archivos.crear(nombre);
         if(archivos.existe(nombre) && monitor.indiceRecurso(nombre) == -1){

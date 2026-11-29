@@ -7,6 +7,10 @@ import java.util.Scanner;
 
 public class Main{
     static Scanner sc = new Scanner(System.in);
+    static int cantidadProcesos = 0;
+    static String[] nombresProcesos = null;
+    static int[] rafagasProcesos = null;
+    static int quantumProcesos = 1;
 
     public static void main(String[] args){
         Kernel k = new Kernel();
@@ -101,57 +105,53 @@ public class Main{
             }
         } 
     }
+
     private static void iniciado(Kernel k){
-        String r = "";
-        int cantidadProcesos = 0;
-        int quantum;
         while(true){
             clear();
             System.out.println(k.iniciado());
             terminal(k);
             switch(sc.nextLine()){
                 case "1":
-                    r = "";
-                    cantidadProcesos = 0;
-                    while(!r.equals("n") && !r.equals("N")){
-                        cantidadProcesos++;
-                        clear();
-                        System.out.println("Procesos actuales: " + cantidadProcesos + "\nQuiere crear otro proceso? (s/n)");
-                        terminal(k);
-                        r = sc.nextLine();
-                    }
-                    String[] nombres = new String[cantidadProcesos];
-                    int[] rafagas = new int[cantidadProcesos];
-                    for(int i = 0;i<cantidadProcesos;i++){
-                        clear();
-                        System.out.print("Digite el nombre del proceso " + (i+1) + ": ");
-                        terminal(k);
-                        nombres[i] = sc.nextLine();
-                        clear();
-                        System.out.println("Digite la rafaga del proceso " + (i+1) + ": ");
-                        terminal(k);
-                        rafagas[i] = Integer.parseInt(sc.nextLine());
-                    }
                     clear();
-                    System.out.println("Digite el quantum: ");
+                    System.out.println(k.informacionSistema());
+                    System.out.println("Ingrese enter para continuar...");
                     terminal(k);
-                    quantum = Integer.parseInt(sc.nextLine());
-                    if(quantum<1) quantum = 1;
-                    postProceso(k, cantidadProcesos, rafagas, nombres, quantum);
+                    sc.nextLine();
+                    break;
+                case "2":
+                    capturarProcesos(k);
+                    postProceso(k, cantidadProcesos, rafagasProcesos, nombresProcesos, quantumProcesos);
                     break;
                 case "3":
+                    if(nombresProcesos == null) capturarProcesos(k);
+                    memoria(k, cantidadProcesos, rafagasProcesos, nombresProcesos, quantumProcesos);
+                    break;
+                case "4":
+                    clear();
+                    System.out.print("Tamaño del disco (MB): ");
+                    terminal(k);
+                    k.setTamañoDisco(Integer.parseInt(sc.nextLine()));
+                    dispositivos(k);
+                    break;
+                case "5":
                     archivos(k);
+                    break;
+                case "6":
+                    seguridad(k);
                     break;
                 case "s":
                     return;
                 default:
-                    System.out.println("Ingrese una opción valida...\nDigite enter.");
-                    sc.nextLine();
                     clear();
+                    System.out.println("Opción incorrecta...");
+                    System.out.println("Digite enter...");
+                    terminal(k);
+                    sc.nextLine();
                     break;
             }
         }
-    }    
+    }
  
     private static void BIOS(Kernel k){
         clear();
@@ -202,12 +202,6 @@ public class Main{
                     terminal(k);
                     sc.nextLine();
                     break;
-                case "3":
-                    memoria(k, cantidad, rafagas, nombres, quantum);
-                    break;
-                case "4":
-                    dispositivos(k);
-                    break;
                 case "s":
                     return;
                 default:
@@ -217,38 +211,6 @@ public class Main{
                     terminal(k);
                     sc.nextLine();
                     break;
-            }
-        }
-    }
-
-    private static void transicion(Kernel k, int cantidad, int[] rafagas, String[] nombres, int quantum){
-        Proceso[] procesos = k.crearProcesos(cantidad, rafagas, nombres, quantum);
-        String mensaje = "";
-        while(true){
-            clear();
-            System.out.println(k.tablaEstados(procesos));
-            System.out.println(k.menuTransicion());
-            System.out.println(mensaje);
-            terminal(k);
-            String opcion = sc.nextLine();
-            if(opcion.equals("s")) return;
-            if(opcion.matches("[1-6]")){
-                clear();
-                System.out.println(k.tablaEstados(procesos));
-                System.out.print("Número de proceso: ");
-                terminal(k);
-                int numero = 0;
-                try {
-                    numero = Integer.parseInt(sc.nextLine());
-                } catch (NumberFormatException e) {
-                }
-                if(numero<1 || numero>cantidad){
-                    mensaje = "Proceso inexistente...";
-                }else{
-                    mensaje = k.transicion(procesos, numero-1, opcion);
-                }
-            }else{
-                mensaje = "Opción incorrecta...";
             }
         }
     }
@@ -396,10 +358,56 @@ public class Main{
                     terminal(k);
                     mensaje = k.ejecutarArchivo(sc.nextLine());
                     break;
-                case "8":
+                default:
+                    mensaje = "Opción incorrecta...";
+            }
+        }
+    }
+    
+    //es la captura de procesos que antes estaba dentro de iniciado
+    private static void capturarProcesos(Kernel k){
+        String r = "";
+        cantidadProcesos = 0;
+        while(!r.equals("n") && !r.equals("N")){
+            cantidadProcesos++;
+            clear();
+            System.out.println("Procesos actuales: " + cantidadProcesos + "\nQuiere crear otro proceso? (s/n)");
+            terminal(k);
+            r = sc.nextLine();
+        }
+        nombresProcesos = new String[cantidadProcesos];
+        rafagasProcesos = new int[cantidadProcesos];
+        for(int i = 0;i<cantidadProcesos;i++){
+            clear();
+            System.out.print("Digite el nombre del proceso " + (i+1) + ": ");
+            terminal(k);
+            nombresProcesos[i] = sc.nextLine();
+            clear();
+            System.out.println("Digite la rafaga del proceso " + (i+1) + ": ");
+            terminal(k);
+            rafagasProcesos[i] = Integer.parseInt(sc.nextLine());
+        }
+        clear();
+        System.out.println("Digite el quantum: ");
+        terminal(k);
+        quantumProcesos = Integer.parseInt(sc.nextLine());
+        if(quantumProcesos<1) quantumProcesos = 1;
+    }
+
+    private static void seguridad(Kernel k){
+        String mensaje = "";
+        while(true){
+            clear();
+            System.out.println(k.menuSeguridad());
+            System.out.println(mensaje);
+            terminal(k);
+            String opcion = sc.nextLine();
+            if(opcion.equals("s")) return;
+            switch(opcion){
+                case "1":
                     mensaje = k.tablaPermisos();
                     break;
-                case "9":
+                case "2":
                     System.out.println("Escribe el comando (ej. sudo chmod 750 notas.txt):");
                     terminal(k);
                     String comando = sc.nextLine();
