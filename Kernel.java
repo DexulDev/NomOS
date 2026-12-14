@@ -37,9 +37,9 @@ public class Kernel
         if(archivoUsuarios.exists()) cargarUsuarios();
         if(cantidadUsuarios == 0){
             //solo la primera vez: los 3 perfiles que pide la práctica
-            agregar("admin", "admin123");
-            agregar("alumno", "alumno123");
-            agregar("invitado", "invitado123");
+            agregar("admin", "admin123", "admin");
+            agregar("alumno", "alumno123", "alumnos");
+            agregar("invitado", "invitado123", "invitados");
             guardarUsuarios();
         }
         monitor = new MonitorSeguridad("seguridad.txt", usuarios);
@@ -53,6 +53,222 @@ public class Kernel
         admin.registrar("/dev/pantalla", new ControladorPantalla());
         disco = new ControladorDisco("disco0.txt");
         admin.registrar("/dev/disco0", disco);
+    }
+
+    //Diseño de los menús
+    private static final int Ancho = 36;
+
+    private String repetir(String texto, int veces){
+        String resultado = "";
+        for(int i = 0;i<veces; i++) resultado += texto;
+        return resultado;
+    }
+
+    //una línea de la caja, rellenada para que los bordes queden alineados
+    private String fila(String texto){
+        if(texto.length() > Ancho) texto = texto.substring(0, Ancho);
+        while(texto.length() < Ancho) texto += " ";
+        return "║" + texto + "║\n";
+    }
+
+    private String centrar(String texto){
+        if(texto.length() >= Ancho) return texto;
+        return repetir(" ", (Ancho - texto.length()) / 2) + texto;
+    }
+
+    private String techo(){
+        return "╔" + repetir("═", Ancho) + "╗\n";
+    }
+
+    private String division(){
+        return "╠" + repetir("═", Ancho) + "╣\n";
+    }
+
+    private String piso(){
+        return "╚" + repetir("═", Ancho) + "╝\n";
+    }
+
+    private String caja(String titulo, String[] lineas){
+        String caja = techo() + fila(centrar(sistema.getNombre() + "  v" + sistema.getVersion())) +
+                      division() + fila(centrar(titulo)) + division() + fila("");
+        for(int i = 0;i<lineas.length; i++) caja += fila("  " + lineas[i]);
+        return caja + fila("") + piso();
+    }
+
+    public String getGrupo(){
+        int i = buscarUsuario(usuario);
+        return i == -1 ? "-" : usuarios[i].getGrupo();
+    }
+
+    public String menu(){
+        String[] o = {
+            "[1] Cargar OS",
+            "[2] BIOS",
+            "[3] Acerca de",
+            "",
+            "[s] Salir"
+        };
+        return caja("BIENVENIDO", o);
+    }
+
+    public String login(){
+        String[] o = {
+            "[1] Iniciar sesión",
+            "[2] Guardar usuario",
+            "",
+            "[s] Regresar"
+        };
+        return caja("Sesión", o);
+    }
+
+    public String pantallaUsuario(){
+        String[] o = {"Ingresa el usuario:"};
+        return caja("Entrar", o);
+    }
+
+    public String inicioSesion(){
+        String[] o = {"Ingresa la contraseña:"};
+        return caja("Entrar", o);
+    }
+
+    public String crearUsuario(){
+        String[] o = {"Ingresa el nombre:"};
+        return caja("Crear usuario", o);
+    }
+
+    public String crearContra(){
+        String[] o = {"Ingresa la contraseña:"};
+        return caja("Crear usuario", o);
+    }
+
+    public String pantallaGrupo(){
+        String[] o = {
+            "Ingresa el grupo:",
+            "",
+            "(ej. alumnos, invitados)"
+        };
+        return caja("Crear usuario", o);
+    }
+
+    public String bios(){
+        String[] o = {
+            "Fabricante:    NomOS Inc.",
+            "Modelo:        NomOS Virtual PC",
+            "Versión BIOS:  1.0.0",
+            "Fecha:         06/09/2026",
+            "",
+            "Boot:          Habilitado",
+            "Estado:        OK"
+        };
+        return caja("BIOS", o);
+    }
+
+    public String about(){
+        String[] o = {
+            "Materia:",
+            "Sistemas Operativos",
+            "",
+            "Unidad VI",
+            "",
+            "Equipo: Club Penguin",
+            "",
+            "Maestra:",
+            "Reyna Jarquin Valverde"
+        };
+        return caja("Acerca de", o);
+    }
+
+    public String iniciado(){
+        String[] o = {
+            "Usuario: " + usuario + " · Grupo: " + getGrupo(),
+            "",
+            "[1] Información del sistema",
+            "[2] Admon. de procesos",
+            "[3] Admon. de memoria",
+            "[4] Dispositivos E/S",
+            "[5] Sistema de archivos",
+            "[6] Protección y seguridad",
+            "",
+            "[s] Salir"
+        };
+        return caja("Menú principal", o);
+    }
+
+    public String informacionSistema(){
+        String[] o = {
+            "Usuario:   " + usuario,
+            "Grupo:     " + getGrupo(),
+            "Sistema:   " + sistema.getNombre(),
+            "Versión:   " + sistema.getVersion(),
+            "",
+            "CPU:       NomCore i9 Virtual",
+            "Núcleos:   8",
+            "RAM:       16384 MB",
+            "Disco:     512 GB SSD",
+            "Virtual:   512 bytes",
+            "",
+            "Estado:    OK"
+        };
+        return caja("Información del sistema", o);
+    }
+
+    public String postProceso(){
+        String[] o = {
+            "[1] Round Robin",
+            "[2] Transición",
+            "",
+            "[s] Regresar"
+        };
+        return caja("Procesos", o);
+    }
+
+    public String menuMemoria(){
+        String[] o = {
+            "[1] Primer ajuste",
+            "[2] Mejor ajuste",
+            "[3] Peor ajuste",
+            "[4] Todos",
+            "",
+            "[s] Regresar"
+        };
+        return caja("Memoria", o);
+    }
+
+    public String menuDispositivos(){
+        String[] o = {
+            "[1] Abrir",
+            "[2] Escribir",
+            "[3] Leer",
+            "[4] Cerrar",
+            "",
+            "[s] Regresar"
+        };
+        return caja("Dispositivos E/S", o);
+    }
+
+    public String menuArchivos(){
+        String[] o = {
+            "[1] Crear",
+            "[2] Escribir",
+            "[3] Leer",
+            "[4] Eliminar",
+            "[5] Listar directorio",
+            "[6] Mapa del disco",
+            "[7] Ejecutar",
+            "",
+            "[s] Regresar"
+        };
+        return caja("Sistema de archivos", o);
+    }
+
+    public String menuSeguridad(){
+        String[] o = {
+            "[1] Ver permisos",
+            "[2] Comandos (chmod/chown/chgrp)",
+            "",
+            "[s] Regresar"
+        };
+        return caja("Protección y seguridad", o);
     }
 
     public String getUsuario(){
@@ -79,59 +295,6 @@ public class Kernel
         return sesion;
     }
 
-
-    public String menu(){
-        return(
-        "||=============================||\n"+
-        "|| " + sistema.getNombre() + "               v" + sistema.getVersion() + " ||\n"+
-        "||                             ||\n" +
-        "||        -BIENVENIDO-         ||\n" +
-        "||                             ||\n" +
-        "||  (1) Cargar OS              ||\n" +
-        "||  (2) BIOS                   ||\n" +
-        "||  (3) Acerca de              ||\n" +
-        "||  (s) Salir                  ||\n" +
-        "||                             ||\n" +
-        "||                             ||\n" +
-        "||=============================||\n" 
-        );
-    }
-
-    public String login(){
-        return(
-        "||=============================||\n"+
-        "|| " + sistema.getNombre() + "               v" + sistema.getVersion() + " ||\n"+
-        "||                             ||\n" +
-        "||          -Sesion-           ||\n" +
-        "||                             ||\n" +
-        "||                             ||\n" +
-        "||  (1) Iniciar sesión         ||\n" +
-        "||  (2) Guardar usuario        ||\n" +
-        "||  (s) Regresar               ||\n" +
-        "||                             ||\n" +
-        "||                             ||\n" +
-        "||                             ||\n" +
-        "||=============================||\n" 
-        );
-    }
-      
-    public String pantallaUsuario(){
-        return(
-            "||=============================||\n"+
-            "|| " + sistema.getNombre() + "               v" + sistema.getVersion() + " ||\n"+
-            "||                             ||\n" +
-            "||           -Entrar-          ||\n" +
-            "||                             ||\n" +
-            "||                             ||\n" +
-            "||  Ingresa el usuario:        ||\n" +
-            "||                             ||\n" +
-            "||                             ||\n" +
-            "||                             ||\n" +
-            "||                             ||\n" +
-            "||=============================||\n"
-        );
-    }
-
     public boolean iniciarSesion(String usuario, String contra){
         if(!monitor.autenticar(usuario, contra)) return false;
         this.usuario = usuario;
@@ -144,153 +307,8 @@ public class Kernel
         sesion = false;
     }
 
-    public String inicioSesion(){
-        return(
-            "||=============================||\n"+
-            "|| " + sistema.getNombre() + "               v" + sistema.getVersion() + " ||\n"+
-            "||                             ||\n" +
-            "||           -Entrar-          ||\n" +
-            "||                             ||\n" +
-            "||                             ||\n" +
-            "||  Ingresa la contraseña:     ||\n" +
-            "||                             ||\n" +
-            "||                             ||\n" +
-            "||                             ||\n" +
-            "||                             ||\n" +
-            "||=============================||\n" 
-        );
-    }
-
     public boolean validar(String contra){
         return this.contra != null && this.contra.equals(contra);
-    }
-
-    public String crearUsuario(){
-        return(
-            "||=============================||\n"+
-            "|| " + sistema.getNombre() + "               v" + sistema.getVersion() + " ||\n"+
-            "||                             ||\n" +
-            "||       -Crear usuario-       ||\n" +
-            "||                             ||\n" +
-            "||                             ||\n" +
-            "||  Ingresa el nombre:         ||\n" +
-            "||                             ||\n" +
-            "||                             ||\n" +
-            "||                             ||\n" +
-            "||                             ||\n" +
-            "||=============================||\n" 
-        );
-    }
-
-    public String crearContra(){
-        sesion = true;
-        return(
-            "||=============================||\n"+
-            "|| " + sistema.getNombre() + "               v" + sistema.getVersion() + " ||\n"+
-            "||                             ||\n" +
-            "||       -Crear usuario-       ||\n" +
-            "||                             ||\n" +
-            "||                             ||\n" +
-            "||  Ingresa la contraseña:     ||\n" +
-            "||                             ||\n" +
-            "||                             ||\n" +
-            "||                             ||\n" +
-            "||                             ||\n" +
-            "||=============================||\n" 
-        );
-    }
-
-    public String bios(){
-        return(
-        "||=============================||\n"+
-        "|| " + sistema.getNombre() + "               v" + sistema.getVersion() + " ||\n"+
-        "||                             ||\n" +
-        "||           -BIOS-            ||\n" +
-        "||                             ||\n" +
-        "||  Fabricante: NomOS Inc.     ||\n" +
-        "||  Modelo: NomOS Virtual PC   ||\n" +
-        "||  Version BIOS: 1.0.0        ||\n" +
-        "||                             ||\n" +
-        "||  Boot: Habilitado           ||\n" + 
-        "||  Estado: OK                 ||\n" +
-        "||                             ||\n" +
-        "||=============================||\n" 
-        );
-    }
-
-    public String about(){
-        return(
-        "||=============================||\n"+
-        "|| " + sistema.getNombre() + "               v" + sistema.getVersion() + " ||\n"+
-        "||                             ||\n" +
-        "||         -Acerca de-         ||\n" +
-        "||                             ||\n" +
-        "||  Materia:                   ||\n" +
-        "||  Sistemas Operativos        ||\n" +
-        "||                             ||\n" +
-        "||  Unidad VI                  ||\n" +
-        "||                             ||\n" +
-        "||  Equipo: Club Penguin       ||\n" +
-        "||                             ||\n" +
-        "||  Maestra:                   ||\n" +
-        "||  Reyna Jarquin Valverde     ||\n" +
-        "||                             ||\n" +
-        "||=============================||\n" 
-        );
-    }
-    
-    public String iniciado(){
-        return(
-        "||=============================||\n"+
-        "|| " + sistema.getNombre() + "               v" + sistema.getVersion() + " ||\n"+
-        "||                             ||\n" +
-        "||  Inicio de sesion exitoso!  ||\n" +
-        "||                             ||\n" +
-        "||  1) Información del sistema ||\n" +
-        "||  2) Admon. de procesos      ||\n" +
-        "||  3) Admon. de memoria       ||\n" +
-        "||  4) Dispositivos E/S        ||\n" +
-        "||  5) Sistema de archivos     ||\n" +
-        "||  6) Protección y seguridad  ||\n" +
-        "||                             ||\n" +
-        "||  s) Salir                   ||\n" +
-        "||                             ||\n" +
-        "||=============================||\n"
-        );
-    }
-    
-    public String postProceso(){
-        return(
-        "||=============================||\n"+
-        "|| " + sistema.getNombre() + "               v" + sistema.getVersion() + " ||\n"+
-        "||                             ||\n" +
-        "||           -Procesos-        ||\n" +
-        "||                             ||\n" +
-        "||  1) Round Robin.            ||\n" +
-        "||  2) Transición              ||\n" +
-        "||  s) Regresar                ||\n" +
-        "||                             ||\n" +
-        "||=============================||\n"
-        );
-    }
-    
-    public String menuTransicion(){
-        return(
-        "||=============================||\n"+
-        "|| " + sistema.getNombre() + "               v" + sistema.getVersion() + " ||\n"+
-        "||                             ||\n" +
-        "||        -Transicion-         ||\n" +
-        "||                             ||\n" +
-        "||  1) Admitir                 ||\n" +
-        "||  2) Despachar               ||\n" +
-        "||  3) Expulsar                ||\n" +
-        "||  4) Bloquear                ||\n" +
-        "||  5) Desbloquear             ||\n" +
-        "||  6) Terminar                ||\n" +
-        "||  s) Regresar                ||\n" +
-        "||                             ||\n" +
-        "||=============================||\n"
-        );
     }
 
     public String tablaEstados(Proceso[] procesos){
@@ -555,23 +573,6 @@ public class Kernel
         disco.setTamaño(tamaño);
     }
 
-    public String menuDispositivos(){
-        return(
-        "||=============================||\n"+
-        "|| " + sistema.getNombre() + "               v" + sistema.getVersion() + " ||\n"+
-        "||                             ||\n" +
-        "||       -Dispositivos-        ||\n" +
-        "||                             ||\n" +
-        "||  1) Abrir                   ||\n" +
-        "||  2) Escribir                ||\n" +
-        "||  3) Leer                    ||\n" +
-        "||  4) Cerrar                  ||\n" +
-        "||  s) Regresar                ||\n" +
-        "||                             ||\n" +
-        "||=============================||\n"
-        );
-    }
-
     public String tablaDispositivos(){
         return admin.tabla();
     }
@@ -600,8 +601,8 @@ public class Kernel
         return -1;
     }
 
-    private void agregar(String nombre, String contra){
-        usuarios[cantidadUsuarios] = new Usuario(nombre, contra);
+    private void agregar(String nombre, String contra, String grupo){
+        usuarios[cantidadUsuarios] = new Usuario(nombre, contra, grupo);
         cantidadUsuarios++;
     }
 
@@ -611,7 +612,14 @@ public class Kernel
             String linea = br.readLine();
             while(linea != null && cantidadUsuarios < MaxUsuarios){
                 String[] partes = linea.split(";");
-                if(partes.length == 2) agregar(partes[0], partes[1]);
+                if(partes.length == 3){
+                    agregar(partes[0], partes[1], partes[2]);
+                }else if(partes.length == 2){ //archivo de la versión anterior, sin grupo
+                    String grupo = "alumnos";
+                    if(partes[0].equals("admin")) grupo = "admin";
+                    if(partes[0].equals("invitado")) grupo = "invitados";
+                    agregar(partes[0], partes[1], grupo);
+                }
                 linea = br.readLine();
             }
             br.close();
@@ -624,7 +632,7 @@ public class Kernel
         try {
             FileWriter fw = new FileWriter(archivoUsuarios);
             for(int i = 0;i<cantidadUsuarios; i++){
-                fw.write(usuarios[i].getNombre() + ";" + usuarios[i].getContra() + "\n");
+                fw.write(usuarios[i].getNombre() + ";" + usuarios[i].getContra() + ";" + usuarios[i].getGrupo() + "\n");
             }
             fw.close();
             return true;
@@ -633,30 +641,14 @@ public class Kernel
         }
     }
 
-    public String guardarUsuario(String nombre, String contra){
-        if(nombre.trim().length() == 0 || contra.length() == 0) return "El usuario y la contraseña no pueden estar vacíos...";
-        if(nombre.contains(" ") || nombre.contains(";") || contra.contains(";")) return "El usuario no puede llevar espacios ni ';', y la contraseña no puede llevar ';'.";
+    public String guardarUsuario(String nombre, String contra, String grupo){
+        if(nombre.trim().length() == 0 || contra.length() == 0 || grupo.trim().length() == 0) return "El usuario, la contraseña y el grupo no pueden estar vacíos...";
+        if(nombre.contains(" ") || nombre.contains(";") || grupo.contains(" ") || grupo.contains(";") || contra.contains(";")) return "El usuario y el grupo no pueden llevar espacios ni ';', y la contraseña no puede llevar ';'.";
         if(buscarUsuario(nombre) != -1) return "El usuario " + nombre + " ya existe.";
         if(cantidadUsuarios == MaxUsuarios) return "Ya no caben más usuarios (máximo " + MaxUsuarios + ").";
-        agregar(nombre, contra);
-        monitor.usuarioAgregado();
+        agregar(nombre, contra, grupo);
         if(!guardarUsuarios()) return "Usuario " + nombre + " guardado, pero no se pudo escribir en el disco...";
-        return "Usuario " + nombre + " guardado.";
-    }
-
-    public String menuSeguridad(){
-        return(
-        "||=============================||\n"+
-        "|| " + sistema.getNombre() + "               v" + sistema.getVersion() + " ||\n"+
-        "||                             ||\n" +
-        "||  -Protección y seguridad-   ||\n" +
-        "||                             ||\n" +
-        "||  1) Ver permisos            ||\n" +
-        "||  2) Comando (chmod)         ||\n" +
-        "||  s) Regresar                ||\n" +
-        "||                             ||\n" +
-        "||=============================||\n"
-        );
+        return "Usuario " + nombre + " guardado en el grupo " + grupo + ".";
     }
 
     //rellena o recorta el texto a 29 caracteres para que el cuadro no se desalinee
@@ -666,27 +658,7 @@ public class Kernel
         return "||" + texto + "||\n";
     }
 
-    public String informacionSistema(){
-        return(
-        "||=============================||\n"+
-        "|| " + sistema.getNombre() + "               v" + sistema.getVersion() + " ||\n"+
-        "||                             ||\n" +
-        "||  -Información del sistema-  ||\n" +
-        "||                             ||\n" +
-        linea("  Usuario: " + usuario) +
-        linea("  Version: " + sistema.getVersion()) +
-        linea("  Estado: OK") +
-        "||                             ||\n" +
-        "||                             ||\n" +
-        "||                             ||\n" +
-        "||                             ||\n" +
-        "||                             ||\n" +
-        "||=============================||\n"
-        );
-    }
-
     //Resto
-
     public String[] getLogo(){
         return sistema.getLogo();
     }
@@ -697,23 +669,6 @@ public class Kernel
 
 
     //Memoria
-    public String menuMemoria(){
-        return(
-        "||=============================||\n"+
-        "|| " + sistema.getNombre() + "               v" + sistema.getVersion() + " ||\n"+
-        "||                             ||\n" +
-        "||          -Memoria-          ||\n" +
-        "||                             ||\n" +
-        "||  1) Primer ajuste           ||\n" +
-        "||  2) Mejor ajuste            ||\n" +
-        "||  3) Peor ajuste             ||\n" +
-        "||  4) Todos                   ||\n" +
-        "||  s) Regresar                ||\n" +
-        "||                             ||\n" +
-        "||=============================||\n"
-        );
-    }
-
     public void asignarTamaños(Proceso[] procesos, int[] tamaños){
         for(int i = 0; i<procesos.length; i++) procesos[i].setTamaño(tamaños[i]);
     }
@@ -730,27 +685,6 @@ public class Kernel
                        new Memoria(cuadros.length, cuadros).peorAjuste(procesos, total);
             default: return "Opción incorrecta...";
         }
-    }
-    
-    //sistema de archivos
-    public String menuArchivos(){
-        return(
-        "||=============================||\n"+
-        "|| " + sistema.getNombre() + "               v" + sistema.getVersion() + " ||\n"+
-        "||                             ||\n" +
-        "||     -Sistema de archivos-   ||\n" +
-        "||                             ||\n" +
-        "||  1) Crear                   ||\n" +
-        "||  2) Escribir                ||\n" +
-        "||  3) Leer                    ||\n" +
-        "||  4) Eliminar                ||\n" +
-        "||  5) Listar directorio       ||\n" +
-        "||  6) Mapa del disco          ||\n" +
-        "||  7) Ejecutar                ||\n" +
-        "||  s) Regresar                ||\n" +
-        "||                             ||\n" +
-        "||=============================||\n"
-        );
     }
 
     public String crearArchivo(String nombre){
@@ -788,7 +722,9 @@ public class Kernel
     }
 
     public String tablaPermisos(){
-        return monitor.tabla();
+        return "Archivos (dueño, grupo y permisos)\n" + monitor.listado() + "\n" +
+               (monitor.esAdmin(usuario) ? "Matriz de control de acceso (todos los usuarios)\n" : "Tus permisos efectivos\n") +
+               monitor.tabla(usuario);
     }
     
     public String listarArchivos(){
@@ -803,22 +739,23 @@ public class Kernel
         return comando.trim().startsWith("sudo ");
     }
 
-    public String chmod(String comando, String contra){
-        String[] partes = comando.trim().split("\\s+");
+    public String comando(String texto, String contra){
+        String[] partes = texto.trim().split("\\s+");
         int inicio = 0;
         boolean sudo = false;
         if(partes[0].equals("sudo")){
             sudo = true;
             inicio = 1;
         }
-        int resto = partes.length - inicio;
-        String uso = "Comando no reconocido. Uso: [sudo] chmod <modo> <archivo> o [sudo] chmod <usuario> <rwx> <archivo>";
-        if(resto != 3 && resto != 4) return uso;
-        if(!partes[inicio].equals("chmod")) return uso;
-        if(!sudo) return "chmod: permiso denegado. Usa sudo para cambiar permisos.";
+        String uso = "Comando no reconocido. Uso: [sudo] chmod <modo> <archivo> | chown <usuario> <archivo> | chgrp <grupo> <archivo>";
+        if(partes.length - inicio != 3) return uso;
+        String orden = partes[inicio];
+        if(!orden.equals("chmod") && !orden.equals("chown") && !orden.equals("chgrp")) return uso;
+        if(!sudo) return orden + ": permiso denegado. Usa sudo para ejecutarlo.";
         if(!monitor.autenticar(usuario, contra)) return "sudo: contraseña incorrecta.";
         if(!monitor.esAdmin(usuario)) return usuario + " no está en el archivo sudoers.";
-        if(resto == 3) return monitor.chmod(partes[inicio+1], partes[inicio+2]);
-        return monitor.chmodUsuario(partes[inicio+1], partes[inicio+2], partes[inicio+3]);
+        if(orden.equals("chmod")) return monitor.chmod(partes[inicio+1], partes[inicio+2]);
+        if(orden.equals("chown")) return monitor.chown(partes[inicio+1], partes[inicio+2]);
+        return monitor.chgrp(partes[inicio+1], partes[inicio+2]);
     }
 }

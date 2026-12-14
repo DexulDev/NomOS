@@ -1,0 +1,3 @@
+admin;admin123;admin
+alumno;alumno123;alumnos
+invitado;invitado123;invitados

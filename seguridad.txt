@@ -1,0 +1,3 @@
+notas.txt;alumno;alumnos;rw-r-----
+sistema.exe;admin;alumnos;rwxr-x---
+publico.txt;admin;alumnos;rwxr--r--

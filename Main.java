@@ -88,7 +88,11 @@ public class Main{
                     terminal(k);
                     String clave = sc.nextLine();
                     clear();
-                    System.out.println(k.guardarUsuario(nuevo, clave));
+                    System.out.println(k.pantallaGrupo());
+                    terminal(k);
+                    String grupo = sc.nextLine();
+                    clear();
+                    System.out.println(k.guardarUsuario(nuevo, clave, grupo));
                     System.out.println("Ingrese enter...");
                     terminal(k);
                     sc.nextLine();
@@ -408,7 +412,7 @@ public class Main{
                     mensaje = k.tablaPermisos();
                     break;
                 case "2":
-                    System.out.println("Escribe el comando (ej. sudo chmod 750 notas.txt):");
+                    System.out.println("Comandos: chmod, chown, chgrp (ej. sudo chmod 750 notas.txt):");
                     terminal(k);
                     String comando = sc.nextLine();
                     String contra = "";
@@ -416,7 +420,7 @@ public class Main{
                         System.out.print("[sudo] contraseña de " + k.getUsuario() + ": ");
                         contra = sc.nextLine();
                     }
-                    mensaje = k.chmod(comando, contra);
+                    mensaje = k.comando(comando, contra);
                     break;
                 default:
                     mensaje = "Opción incorrecta...";
