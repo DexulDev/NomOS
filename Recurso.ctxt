@@ -1,9 +1,18 @@
 #BlueJ class context
-#Thu Nov 26 19:08:55 CST 2026
+#Mon Dec 14 00:25:53 CST 2026
 comment0.target=Recurso
-comment0.text=\n\n @author Club Penguin\n @version 0.1\n
-comment1.params=nombre contenido
-comment1.target=Recurso(java.lang.String, java.lang.String)
+comment0.text=\n\n @author Club Penguin\n @version 0.3\n
+comment1.params=nombre contenido propietario grupo permisos
+comment1.target=Recurso(java.lang.String, java.lang.String, java.lang.String, java.lang.String, java.lang.String)
 comment2.target=java.lang.String getNombre()
 comment3.target=java.lang.String getContenido()
-numComments=4
+comment4.target=java.lang.String getPropietario()
+comment5.target=java.lang.String getGrupo()
+comment6.target=java.lang.String getPermisos()
+comment7.params=propietario
+comment7.target=void setPropietario(java.lang.String)
+comment8.params=grupo
+comment8.target=void setGrupo(java.lang.String)
+comment9.params=permisos
+comment9.target=void setPermisos(java.lang.String)
+numComments=10
